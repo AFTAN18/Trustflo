@@ -1,0 +1,26 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Dependencies and builds
+node_modules/
+dist/
+backend/bin/
+*.exe
+*.test
+
+# Test output
+coverage/
+*.out
+playwright-report/
+test-results/
+
+# Tooling and OS
+.vercel/
+.claude/
+.vscode/
+.idea/
+*.log
+.DS_Store
+Thumbs.db
