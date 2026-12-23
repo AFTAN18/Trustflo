@@ -21,7 +21,7 @@ Create a Blueprint from this repository and fill in:
 |---|---|
 | `MONGODB_URI` | The Atlas connection string |
 | `REDIS_URL` | The Upstash `rediss://` address |
-| `ALLOWED_ORIGINS` | The site's address, such as `https://trustflo.vercel.app` |
+| `ALLOWED_ORIGINS` | The site's address, such as `https://trustflo-live.vercel.app` |
 | `PROXY_HOPS` | How many trusted proxies add to `X-Forwarded-For`. Confirm it against a real request. |
 
 Render generates `VOTER_SECRET`. Changing it later lets people vote again in existing polls.
