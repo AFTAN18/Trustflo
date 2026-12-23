@@ -20,6 +20,9 @@ type Config struct {
 	// ProxyHops is how many trusted proxies sit in front of the server.
 	// Zero means X-Forwarded-For is ignored.
 	ProxyHops int
+	// SiteProxySecret proves a request came through the site's own proxy, which
+	// adds one more hop. Live connections skip that proxy.
+	SiteProxySecret string
 	// Commit identifies the running version, so a deploy can confirm it is live.
 	Commit string
 }
@@ -32,6 +35,8 @@ func Load() (Config, error) {
 		RedisURL:      os.Getenv("REDIS_URL"),
 		VoterSecret:   []byte(os.Getenv("VOTER_SECRET")),
 		SecureCookies: get("SECURE_COOKIES", "true") != "false",
+
+		SiteProxySecret: os.Getenv("SITE_PROXY_SECRET"),
 	}
 
 	// Render sets RENDER_GIT_COMMIT by itself. Other hosts can set GIT_COMMIT.
@@ -59,6 +64,10 @@ func Load() (Config, error) {
 		errs = append(errs, fmt.Errorf("PROXY_HOPS must be zero or more"))
 	}
 	c.ProxyHops = hops
+
+	if c.SiteProxySecret != "" && len(c.SiteProxySecret) < 32 {
+		errs = append(errs, errors.New("SITE_PROXY_SECRET must be at least 32 characters"))
+	}
 
 	return c, errors.Join(errs...)
 }

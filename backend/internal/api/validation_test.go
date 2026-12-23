@@ -161,3 +161,28 @@ func TestNewPollInvisibleCharacters(t *testing.T) {
 		})
 	}
 }
+
+// The same server is reached through the site's proxy and directly, and neither
+// route may let a visitor choose the address that rate limits see.
+func TestClientIPThroughSite(t *testing.T) {
+	const secret = "0123456789abcdef0123456789abcdef"
+	tests := []struct{ name, forwarded, header, secret, want string }{
+		{"through the site", "1.1.1.1, 2.2.2.2, 3.3.3.3, 4.4.4.4", secret, secret, "1.1.1.1"},
+		{"direct", "1.1.1.1, 3.3.3.3, 4.4.4.4", "", secret, "1.1.1.1"},
+		{"direct with a forged address", "9.9.9.9, 1.1.1.1, 3.3.3.3, 4.4.4.4", "", secret, "1.1.1.1"},
+		{"direct with a wrong secret", "9.9.9.9, 1.1.1.1, 3.3.3.3, 4.4.4.4", "guess", secret, "1.1.1.1"},
+		{"no secret set", "9.9.9.9, 1.1.1.1, 3.3.3.3, 4.4.4.4", "", "", "1.1.1.1"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			s := &Server{cfg: config.Config{ProxyHops: 3, SiteProxySecret: tt.secret}}
+			c, _ := gin.CreateTestContext(httptest.NewRecorder())
+			c.Request = httptest.NewRequest("GET", "/", nil)
+			c.Request.Header.Set("X-Forwarded-For", tt.forwarded)
+			c.Request.Header.Set(siteHeader, tt.header)
+			if got := s.clientIP(c); got != tt.want {
+				t.Errorf("got %s, want %s", got, tt.want)
+			}
+		})
+	}
+}

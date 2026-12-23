@@ -1,6 +1,7 @@
 package api
 
 import (
+	"crypto/subtle"
 	"encoding/json"
 	"errors"
 	"io"
@@ -21,6 +22,7 @@ const (
 	sessionCookie = "trustflo_session"
 	voterCookie   = "trustflo_voter"
 	userKey       = "user"
+	siteHeader    = "X-Trustflo-Site"
 	maxBody       = 16 << 10
 )
 
@@ -64,11 +66,20 @@ func (s *Server) checkOrigin(c *gin.Context) {
 	c.Next()
 }
 
+// throughSite reports whether the site's proxy sent this request.
+func (s *Server) throughSite(c *gin.Context) bool {
+	secret := s.cfg.SiteProxySecret
+	return secret != "" && subtle.ConstantTimeCompare([]byte(c.GetHeader(siteHeader)), []byte(secret)) == 1
+}
+
 // clientIP trusts only the part of X-Forwarded-For added by our own proxies.
 func (s *Server) clientIP(c *gin.Context) string {
-	if s.cfg.ProxyHops > 0 {
+	if hops := s.cfg.ProxyHops; hops > 0 {
+		if s.throughSite(c) {
+			hops++
+		}
 		parts := strings.Split(strings.Join(c.Request.Header.Values("X-Forwarded-For"), ","), ",")
-		if i := len(parts) - s.cfg.ProxyHops; i >= 0 {
+		if i := len(parts) - hops; i >= 0 {
 			if ip := net.ParseIP(strings.TrimSpace(parts[i])); ip != nil {
 				return ip.String()
 			}

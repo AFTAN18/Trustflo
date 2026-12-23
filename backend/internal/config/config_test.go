@@ -14,7 +14,7 @@ func setEnv(t *testing.T, changes map[string]string) {
 	env := map[string]string{
 		"PORT": "", "MONGODB_URI": "mongodb://localhost:27017", "MONGODB_DB": "",
 		"REDIS_URL": "redis://localhost:6379/0", "VOTER_SECRET": goodSecret,
-		"ALLOWED_ORIGINS": "", "SECURE_COOKIES": "", "PROXY_HOPS": "",
+		"ALLOWED_ORIGINS": "", "SECURE_COOKIES": "", "PROXY_HOPS": "", "SITE_PROXY_SECRET": "",
 		"GIT_COMMIT": "", "RENDER_GIT_COMMIT": "",
 	}
 	for k, v := range changes {
@@ -70,6 +70,7 @@ func TestLoadErrors(t *testing.T) {
 		{"short secret", map[string]string{"VOTER_SECRET": goodSecret[:31]}, []string{"VOTER_SECRET"}},
 		{"hops not a number", map[string]string{"PROXY_HOPS": "one"}, []string{"PROXY_HOPS"}},
 		{"negative hops", map[string]string{"PROXY_HOPS": "-1"}, []string{"PROXY_HOPS"}},
+		{"short site secret", map[string]string{"SITE_PROXY_SECRET": "x"}, []string{"SITE_PROXY_SECRET"}},
 		{
 			"all problems reported together",
 			map[string]string{"MONGODB_URI": "", "REDIS_URL": "", "VOTER_SECRET": "x", "PROXY_HOPS": "x"},
