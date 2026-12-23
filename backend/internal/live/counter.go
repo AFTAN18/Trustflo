@@ -23,12 +23,21 @@ const (
 	MinGuesses = 5
 )
 
-// Each script checks "ready" first. Missing totals (-1) mean Redis was cleared
-// or the keys expired, and the caller must rebuild them from MongoDB.
+// usable is shared by every script. Totals can't be trusted if Redis was cleared,
+// the keys expired, or the list of counted votes was lost on its own.
+const usable = `
+local function usable()
+  if redis.call('HEXISTS', KEYS[1], 'ready') == 0 then return false end
+  local total = tonumber(redis.call('HGET', KEYS[1], 'total') or '0')
+  return total == 0 or redis.call('EXISTS', KEYS[2]) == 1
+end
+`
+
+// The scripts return -1 when the caller must rebuild the totals from MongoDB.
 // The "seen" set makes every call safe to repeat.
 var (
-	recordVote = redis.NewScript(`
-if redis.call('HEXISTS', KEYS[1], 'ready') == 0 then return -1 end
+	recordVote = redis.NewScript(usable + `
+if not usable() then return -1 end
 if redis.call('SADD', KEYS[2], 'v:' .. ARGV[1]) == 0 then return 0 end
 redis.call('HINCRBY', KEYS[1], 'votes:' .. ARGV[2], 1)
 redis.call('HINCRBY', KEYS[1], 'total', 1)
@@ -38,8 +47,8 @@ redis.call('EXPIRE', KEYS[2], ARGV[3])
 redis.call('PUBLISH', ARGV[4], ARGV[5])
 return 1`)
 
-	recordGuess = redis.NewScript(`
-if redis.call('HEXISTS', KEYS[1], 'ready') == 0 then return -1 end
+	recordGuess = redis.NewScript(usable + `
+if not usable() then return -1 end
 if redis.call('SADD', KEYS[2], 'g:' .. ARGV[1]) == 0 then return 0 end
 redis.call('HINCRBY', KEYS[1], 'guessSum:' .. ARGV[2], ARGV[6])
 redis.call('HINCRBY', KEYS[1], 'guesses:' .. ARGV[2], 1)
@@ -50,8 +59,8 @@ redis.call('PUBLISH', ARGV[4], ARGV[5])
 return 1`)
 
 	// Versions start from the clock so they keep rising after a rebuild.
-	rebuild = redis.NewScript(`
-if redis.call('HEXISTS', KEYS[1], 'ready') == 1 then return 0 end
+	rebuild = redis.NewScript(usable + `
+if usable() then return 0 end
 redis.call('DEL', KEYS[1], KEYS[2])
 local votes = cjson.decode(ARGV[1])
 for _, v in ipairs(votes) do
