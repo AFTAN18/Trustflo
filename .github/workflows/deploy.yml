@@ -1,0 +1,58 @@
+name: Deploy
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  backend:
+    name: Deploy backend
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      HOOK_URL: ${{ secrets.BACKEND_DEPLOY_HOOK_URL }}
+      BACKEND_URL: ${{ vars.BACKEND_URL }}
+      COMMIT: ${{ github.event.workflow_run.head_sha }}
+    steps:
+      - name: Check configuration
+        id: config
+        run: |
+          if [ -z "$HOOK_URL" ] || [ -z "$BACKEND_URL" ]; then
+            echo "::notice title=Deploy skipped::Set the BACKEND_DEPLOY_HOOK_URL secret and the BACKEND_URL variable to enable deployment."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Trigger deployment
+        if: steps.config.outputs.ready == 'true'
+        run: curl --fail --silent --show-error --max-time 30 --request POST --output /dev/null "$HOOK_URL"
+
+      - name: Wait for this version to be healthy
+        if: steps.config.outputs.ready == 'true'
+        run: |
+          # /readyz reports the running commit, so the old version can't pass.
+          url="${BACKEND_URL%/}/readyz"
+          deadline=$((SECONDS + 480))
+          while [ "$SECONDS" -lt "$deadline" ]; do
+            if curl --fail --silent --max-time 10 "$url" | grep --quiet "\"commit\":\"$COMMIT\""; then
+              echo "Backend is healthy on $COMMIT."
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::Backend did not become healthy on this version in time."
+          exit 1
