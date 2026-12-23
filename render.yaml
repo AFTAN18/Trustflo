@@ -1,0 +1,25 @@
+# Render blueprint for the Go server. Values marked sync: false are entered in the dashboard.
+services:
+  - type: web
+    name: trustflo-api
+    runtime: docker
+    rootDir: backend
+    plan: free
+    region: singapore
+    healthCheckPath: /readyz
+    autoDeployTrigger: "off" # GitHub Actions deploys after the checks pass
+    envVars:
+      - key: GIN_MODE
+        value: release
+      - key: MONGODB_DB
+        value: trustflo
+      - key: MONGODB_URI
+        sync: false
+      - key: REDIS_URL
+        sync: false
+      - key: VOTER_SECRET
+        generateValue: true
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: PROXY_HOPS
+        sync: false
