@@ -32,18 +32,26 @@ type pollInput struct {
 	ClosesAt *time.Time `json:"closesAt"`
 }
 
-// cleanText trims, collapses spaces and drops control characters.
+// Emoji and several Indian scripts need these two invisible characters.
+const joiners = "\u200c\u200d"
+
+// cleanText trims, collapses spaces and drops control and invisible characters.
 func cleanText(s string) string {
 	s = strings.Map(func(r rune) rune {
 		if unicode.IsSpace(r) {
 			return ' '
 		}
-		if unicode.IsControl(r) || r == utf8.RuneError {
+		if unicode.IsControl(r) || r == utf8.RuneError ||
+			(unicode.Is(unicode.Cf, r) && !strings.ContainsRune(joiners, r)) {
 			return -1
 		}
 		return r
 	}, s)
-	return strings.Join(strings.Fields(s), " ")
+	s = strings.Join(strings.Fields(s), " ")
+	if strings.Trim(s, joiners+" ") == "" {
+		return ""
+	}
+	return s
 }
 
 // newPoll checks the input and builds a poll, or returns a message for the user.
