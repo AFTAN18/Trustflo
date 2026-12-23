@@ -4,7 +4,7 @@ import { Notice } from "../components/Notice";
 import { ResultList } from "../components/ResultList";
 import { Share } from "../components/Share";
 import { api, messageOf } from "../lib/api";
-import { hiddenMajority } from "../lib/insight";
+import { findInsight } from "../lib/insight";
 import { people } from "../lib/percent";
 import { useLivePoll, type LiveStatus } from "../lib/useLivePoll";
 
@@ -54,7 +54,7 @@ function LiveResults({ slug }: { slug: string }) {
   const { poll, results, mine, vote } = page;
   // Seeing the results first would spoil the guess.
   if (vote && !vote.done && !poll.closed && !mine) return <Navigate to={`/p/${slug}`} replace />;
-  const insight = hiddenMajority(poll, results);
+  const insight = findInsight(poll, results);
 
   async function run(action: () => Promise<unknown>) {
     setProblem(null);
@@ -80,7 +80,15 @@ function LiveResults({ slug }: { slug: string }) {
 
       {insight && (
         <p className="insight">
-          {insight.actual}% chose &ldquo;{insight.text}&rdquo;. They thought only {insight.expected}% would.
+          {insight.kind === "majority" ? (
+            <>
+              {insight.actual}% chose &ldquo;{insight.text}&rdquo;. They thought only {insight.expected}% would.
+            </>
+          ) : (
+            <>
+              Only {insight.actual}% chose &ldquo;{insight.text}&rdquo;. They thought {insight.expected}% would.
+            </>
+          )}
         </p>
       )}
       <ResultList poll={poll} results={results} />

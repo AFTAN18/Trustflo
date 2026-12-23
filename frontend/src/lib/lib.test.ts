@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AGREE, buildRoom, outline, PEOPLE } from "../room/layout";
 import type { Poll, PollPage, Results } from "./api";
-import { hiddenMajority } from "./insight";
+import { findInsight } from "./insight";
 import { percentages } from "./percent";
 import { isSlow, watchSlow } from "./slow";
 import { applyResults } from "./useLivePoll";
@@ -46,12 +46,19 @@ describe("applyResults", () => {
   });
 });
 
-describe("hiddenMajority", () => {
+describe("findInsight", () => {
   it("finds a majority that expected to be a minority", () =>
-    expect(hiddenMajority(poll, results(1, 8, 2, 25.4))).toEqual({ text: "Yes", actual: 80, expected: 25 }));
-  it("needs enough guesses", () => expect(hiddenMajority(poll, results(1, 8, 2))).toBeNull());
-  it("needs a real majority", () => expect(hiddenMajority(poll, results(1, 5, 5, 20))).toBeNull());
-  it("needs low expectations", () => expect(hiddenMajority(poll, results(1, 8, 2, 70))).toBeNull());
+    expect(findInsight(poll, results(1, 8, 2, 25.4))).toEqual({
+      kind: "majority",
+      text: "Yes",
+      actual: 80,
+      expected: 25,
+    }));
+  it("finds a minority that expected to be the majority", () =>
+    expect(findInsight(poll, results(1, 3, 7, 64))).toEqual({ kind: "minority", text: "Yes", actual: 30, expected: 64 }));
+  it("needs enough guesses", () => expect(findInsight(poll, results(1, 8, 2))).toBeNull());
+  it("ignores an even split", () => expect(findInsight(poll, results(1, 5, 5, 20))).toBeNull());
+  it("ignores a majority that expected one", () => expect(findInsight(poll, results(1, 8, 2, 70))).toBeNull());
 });
 
 describe("hero room", () => {

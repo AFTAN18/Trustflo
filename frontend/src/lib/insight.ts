@@ -1,15 +1,29 @@
 import type { Poll, Results } from "./api";
 import { percentById } from "./percent";
 
-export type HiddenMajority = { text: string; actual: number; expected: number };
+export type Insight = { kind: "majority" | "minority"; text: string; actual: number; expected: number };
 
-/** An answer most people chose while expecting to be in the minority. */
-export function hiddenMajority(poll: Poll, results: Results): HiddenMajority | null {
+/**
+ * The biggest surprise in the room, if there is one: a majority that expected to
+ * be a minority, or a minority that expected to be the majority.
+ */
+export function findInsight(poll: Poll, results: Results): Insight | null {
   const shares = percentById(results);
-  for (const option of results.options) {
-    if (option.expected === null || option.votes * 2 <= results.total || option.expected >= 50) continue;
-    const text = poll.options.find((o) => o.id === option.id)?.text;
-    if (text) return { text, actual: shares.get(option.id) ?? 0, expected: Math.round(option.expected) };
+  let best: Insight | null = null;
+  for (const { id, votes, expected } of results.options) {
+    const text = poll.options.find((o) => o.id === id)?.text;
+    if (expected === null || !text) continue;
+    const majority = votes * 2 > results.total && expected < 50;
+    const minority = votes * 2 < results.total && expected > 50;
+    if (!majority && !minority) continue;
+    const found: Insight = {
+      kind: majority ? "majority" : "minority",
+      text,
+      actual: shares.get(id) ?? 0,
+      expected: Math.round(expected),
+    };
+    const gap = (i: Insight) => Math.abs(i.actual - i.expected);
+    if (!best || gap(found) > gap(best)) best = found;
   }
-  return null;
+  return best;
 }
