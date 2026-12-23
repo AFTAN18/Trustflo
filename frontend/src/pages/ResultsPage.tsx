@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router";
+import { Link, Navigate, useNavigate, useParams } from "react-router";
 import { Notice } from "../components/Notice";
 import { ResultList } from "../components/ResultList";
 import { Share } from "../components/Share";
@@ -37,7 +37,7 @@ function LiveResults({ slug }: { slug: string }) {
   const navigate = useNavigate();
   const { page, error, status, reload } = useLivePoll(slug);
   const [problem, setProblem] = useState<string | null>(null);
-  const [confirming, setConfirming] = useState(false);
+  const [confirming, setConfirming] = useState<"close" | "delete" | null>(null);
   const announcement = useCalm(page ? `${people(page.results.total)} voted` : "");
 
   if (error) {
@@ -51,7 +51,9 @@ function LiveResults({ slug }: { slug: string }) {
   }
   if (!page) return <p className="loading">Loading…</p>;
 
-  const { poll, results, mine } = page;
+  const { poll, results, mine, vote } = page;
+  // Seeing the results first would spoil the guess.
+  if (vote && !vote.done && !poll.closed && !mine) return <Navigate to={`/p/${slug}`} replace />;
   const insight = hiddenMajority(poll, results);
 
   async function run(action: () => Promise<unknown>) {
@@ -67,7 +69,7 @@ function LiveResults({ slug }: { slug: string }) {
     <section className="page results-page">
       <title>{`${poll.question} | Trustflo`}</title>
       {poll.demo && <p className="demo-note">Demo room. The other voters are simulated.</p>}
-      <h1>{poll.question}</h1>
+      <h1 className="question">{poll.question}</h1>
       <p className="status-line">
         <span className={`status ${poll.closed ? "closed" : status}`}>
           {poll.closed ? "Voting closed" : STATUS[status]}
@@ -86,18 +88,34 @@ function LiveResults({ slug }: { slug: string }) {
 
       {!poll.closed && <Share slug={poll.slug} />}
       <div className="actions">
-        {!poll.closed && !page.vote?.done && (
+        {!poll.closed && !vote?.done && (
           <Link className="button" to={`/p/${poll.slug}`}>
-            {page.vote ? "Finish your guess" : "Vote in this poll"}
+            {vote ? "Finish your guess" : "Vote in this poll"}
           </Link>
         )}
-        {mine && !poll.closed && (
-          <button type="button" className="button quiet" onClick={() => run(() => api.closePoll(slug))}>
-            Close voting
-          </button>
-        )}
         {mine &&
-          (confirming ? (
+          !poll.closed &&
+          (confirming === "close" ? (
+            <span className="confirm">
+              Stop voting for good? The results stay up.
+              <button
+                type="button"
+                className="button"
+                onClick={() => run(async () => (await api.closePoll(slug), setConfirming(null)))}
+              >
+                Close voting
+              </button>
+              <button type="button" className="link" onClick={() => setConfirming(null)}>
+                Keep it open
+              </button>
+            </span>
+          ) : (
+            <button type="button" className="button quiet" onClick={() => setConfirming("close")}>
+              Close voting
+            </button>
+          ))}
+        {mine &&
+          (confirming === "delete" ? (
             <span className="confirm">
               Delete this poll and its votes?
               <button
@@ -107,12 +125,12 @@ function LiveResults({ slug }: { slug: string }) {
               >
                 Delete poll
               </button>
-              <button type="button" className="link" onClick={() => setConfirming(false)}>
+              <button type="button" className="link" onClick={() => setConfirming(null)}>
                 Keep it
               </button>
             </span>
           ) : (
-            <button type="button" className="link" onClick={() => setConfirming(true)}>
+            <button type="button" className="link" onClick={() => setConfirming("delete")}>
               Delete poll
             </button>
           ))}
