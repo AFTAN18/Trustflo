@@ -62,7 +62,7 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
 const at = (slug: string) => `/polls/${encodeURIComponent(slug)}`;
 
 export const api = {
-  me: () => request<User>("GET", "/auth/me"),
+  me: () => request<{ user: User | null }>("GET", "/auth/me"),
   signup: (body: { name: string; email: string; password: string }) =>
     request<User>("POST", "/auth/signup", body),
   login: (body: { email: string; password: string }) => request<User>("POST", "/auth/login", body),

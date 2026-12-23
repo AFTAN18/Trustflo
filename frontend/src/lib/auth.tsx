@@ -1,5 +1,5 @@
 import { createContext, use, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
-import { api, ApiError, messageOf, type User } from "./api";
+import { api, messageOf, type User } from "./api";
 
 type Auth = {
   /** Undefined while we check, null when logged out. */
@@ -16,10 +16,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [error, setError] = useState<string | null>(null);
 
   const check = useCallback(() => {
-    api.me().then(setUser, (e) => {
-      if (e instanceof ApiError && e.status === 401) setUser(null);
-      else setError(messageOf(e));
-    });
+    api.me().then(
+      (r) => setUser(r.user),
+      (e) => setError(messageOf(e)),
+    );
   }, []);
   useEffect(check, [check]);
 

@@ -75,7 +75,7 @@ func (s *Server) Handler() http.Handler {
 	g.POST("/auth/signup", s.limit("signup", 10, time.Hour), s.signup)
 	g.POST("/auth/login", s.limit("login", 20, 15*time.Minute), s.login)
 	g.POST("/auth/logout", s.logout)
-	g.GET("/auth/me", s.requireUser, s.me)
+	g.GET("/auth/me", s.me)
 
 	g.GET("/polls", s.requireUser, s.listPolls)
 	g.POST("/polls", s.requireUser, s.limit("create", 60, time.Hour), s.createPoll)

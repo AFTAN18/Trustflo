@@ -117,15 +117,25 @@ func (s *Server) logout(c *gin.Context) {
 	c.Status(http.StatusNoContent)
 }
 
+// me answers with null for a visitor, since not being logged in isn't an error.
 func (s *Server) me(c *gin.Context) {
-	user, err := s.store.UserByID(c, userID(c))
+	id, ok, err := s.currentUser(c)
+	if err != nil {
+		serverError(c, err)
+		return
+	}
+	if !ok {
+		c.JSON(http.StatusOK, gin.H{"user": nil})
+		return
+	}
+	user, err := s.store.UserByID(c, id)
 	if errors.Is(err, store.ErrNotFound) {
-		fail(c, http.StatusUnauthorized, "login_required", "Please log in first.")
+		c.JSON(http.StatusOK, gin.H{"user": nil})
 		return
 	}
 	if err != nil {
 		serverError(c, err)
 		return
 	}
-	c.JSON(http.StatusOK, userJSON(user))
+	c.JSON(http.StatusOK, gin.H{"user": userJSON(user)})
 }
