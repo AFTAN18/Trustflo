@@ -1,3 +1,5 @@
+import { watchSlow } from "./slow";
+
 export type Option = { id: string; text: string };
 
 export type Poll = {
@@ -34,7 +36,9 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+const request = <T>(method: string, path: string, body?: unknown) => watchSlow(send<T>(method, path, body));
+
+async function send<T>(method: string, path: string, body?: unknown): Promise<T> {
   let res: Response;
   try {
     res = await fetch(`/api${path}`, {

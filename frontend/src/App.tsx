@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { Navigate, Outlet, Route, Routes, useLocation } from "react-router";
 import { Header } from "./components/Header";
 import { Notice } from "./components/Notice";
+import { WakeNotice } from "./components/WakeNotice";
 import { useAuth } from "./lib/auth";
 import { AuthPage } from "./pages/AuthPage";
 import { Dashboard } from "./pages/Dashboard";
@@ -45,6 +46,7 @@ export function App() {
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
+      <WakeNotice />
     </>
   );
 }

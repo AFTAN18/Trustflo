@@ -1,8 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AGREE, buildRoom, outline, PEOPLE } from "../room/layout";
 import type { Poll, PollPage, Results } from "./api";
 import { hiddenMajority } from "./insight";
 import { percentages } from "./percent";
+import { isSlow, watchSlow } from "./slow";
 import { applyResults } from "./useLivePoll";
 
 const poll: Poll = {
@@ -71,5 +72,33 @@ describe("hero room", () => {
       return sum + x * ny - nx * y;
     }, 0);
     expect(Math.abs(area / 2) * 100).toBeCloseTo(n);
+  });
+});
+
+describe("watchSlow", () => {
+  beforeEach(() => void vi.useFakeTimers());
+  afterEach(() => void vi.useRealTimers());
+
+  it("reports a request only while it is slow", async () => {
+    let finish = () => {};
+    const request = watchSlow(new Promise<void>((done) => (finish = done)));
+    await vi.advanceTimersByTimeAsync(3900);
+    expect(isSlow()).toBe(false);
+    await vi.advanceTimersByTimeAsync(200);
+    expect(isSlow()).toBe(true);
+    finish();
+    await request;
+    expect(isSlow()).toBe(false);
+  });
+
+  it("recovers when a slow request fails", async () => {
+    let fail: (error: Error) => void = () => {};
+    const request = watchSlow(new Promise<void>((_, reject) => (fail = reject)));
+    const failed = expect(request).rejects.toThrow("down");
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(isSlow()).toBe(true);
+    fail(new Error("down"));
+    await failed;
+    expect(isSlow()).toBe(false);
   });
 });
