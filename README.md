@@ -19,8 +19,8 @@ The server sleeps when nobody is using it, so the first visit may take up to a m
 4. **See the reveal**: your guess beside the real number, which keeps moving as others vote.
 5. **Watch the room** on the live results page. No refresh needed.
 
-Reviewing alone? **Try a live room** on the home page opens a private poll with a simulated crowd. It's clearly
-labelled, and its votes go through the same code as real ones.
+Reviewing alone? **Try a live room** on the home page opens a private poll with a simulated crowd, and
+there are two more questions further down the page. They're clearly labelled, and their votes go through the same code as real ones.
 
 ## Built with
 

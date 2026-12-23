@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 import { DemoButton } from "../components/DemoButton";
+import { DemoRooms } from "../components/DemoRooms";
 import { useAuth } from "../lib/auth";
 import { Hero } from "../room/Hero";
 
@@ -38,9 +39,9 @@ export function Landing() {
       </section>
       <section className="page closing">
         <h2>See it from a voter&rsquo;s seat</h2>
-        <p>The live room has a simulated crowd, so you can try the whole thing on your own.</p>
+        <p>Pick a question. Each room has a simulated crowd, so you can try the whole thing on your own.</p>
+        <DemoRooms />
         <div className="actions">
-          <DemoButton />
           <Link className="button quiet" to={create}>
             Create a poll
           </Link>

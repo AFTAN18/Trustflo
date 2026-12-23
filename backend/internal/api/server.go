@@ -88,7 +88,7 @@ func (s *Server) Handler() http.Handler {
 	g.POST("/polls/:slug/vote", s.limit("vote", 300, time.Minute), s.vote)
 	g.POST("/polls/:slug/guess", s.limit("vote", 300, time.Minute), s.guess)
 
-	g.POST("/demo", s.limit("demo", 10, time.Hour), s.createDemo)
+	g.POST("/demo", s.limit("demo", 30, time.Hour), s.createDemo)
 
 	r.NoRoute(func(c *gin.Context) { fail(c, http.StatusNotFound, "not_found", "Nothing here.") })
 	return r

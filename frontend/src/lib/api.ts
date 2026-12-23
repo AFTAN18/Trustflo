@@ -23,6 +23,7 @@ export type OptionResult = {
 export type Results = { version: number; total: number; options: OptionResult[] };
 export type Vote = { optionId: string; guess: number | null; done: boolean };
 export type PollPage = { poll: Poll; results: Results; vote: Vote | null; mine: boolean };
+export type DemoRoom = "quiet" | "phone" | "learn";
 export type User = { name: string; email: string };
 
 export class ApiError extends Error {
@@ -77,7 +78,7 @@ export const api = {
     request<Poll>("POST", "/polls", body),
   closePoll: (slug: string) => request<void>("POST", `${at(slug)}/close`),
   deletePoll: (slug: string) => request<void>("DELETE", at(slug)),
-  demo: () => request<Poll>("POST", "/demo"),
+  demo: (room: DemoRoom) => request<Poll>("POST", `/demo?room=${room}`),
 
   poll: (slug: string) => request<PollPage>("GET", at(slug)),
   vote: (slug: string, optionId: string) => request<Vote>("POST", `${at(slug)}/vote`, { optionId }),

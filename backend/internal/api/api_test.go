@@ -353,3 +353,35 @@ func TestDemoRoom(t *testing.T) {
 		t.Error("demo poll must be labelled and expire")
 	}
 }
+
+func TestDemoRoomChoices(t *testing.T) {
+	for name, room := range demoRooms {
+		total := 0
+		for _, a := range room.answers {
+			total += a.share
+			if a.minGuess < 0 || a.maxGuess > 100 || a.minGuess > a.maxGuess {
+				t.Errorf("%s: bad guess range for %q", name, a.text)
+			}
+		}
+		if total != 100 {
+			t.Errorf("%s: shares add up to %d", name, total)
+		}
+		for range 1000 {
+			i, guess := room.pick()
+			if a := room.answers[i]; guess < a.minGuess || guess > a.maxGuess {
+				t.Fatalf("%s: guess %d is outside the range for %q", name, guess, a.text)
+			}
+		}
+	}
+
+	b := newApp(t).browser()
+	for name, room := range demoRooms {
+		r := b.must(201, "POST", "/api/demo?room="+name, nil)
+		if got := decode[struct{ Question string }](t, r).Question; got != room.question {
+			t.Errorf("%s: got question %q", name, got)
+		}
+	}
+	if r := b.call("POST", "/api/demo?room=nope", nil); r.status != 400 || r.code() != "invalid_room" {
+		t.Errorf("unknown room: got %d %q", r.status, r.code())
+	}
+}

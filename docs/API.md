@@ -50,7 +50,7 @@ Limits are per IP in a fixed window that starts with the first request. The IP i
 | GET | `/api/polls/:slug/live` | No | 300 connections per minute | WebSocket with live results. |
 | POST | `/api/polls/:slug/vote` | No | 300 per minute, shared with guess | Cast one vote. |
 | POST | `/api/polls/:slug/guess` | No, needs a vote | 300 per minute, shared with vote | Guess the percent who agree. |
-| POST | `/api/demo` | No | 10 per hour | Create a demo poll with simulated votes. |
+| POST | `/api/demo` | No | 30 per hour | Create a demo poll with simulated votes. |
 
 ## Shared objects
 
@@ -228,9 +228,18 @@ Errors:
 
 ## POST /api/demo
 
-No login and no request body. Response 201, with a poll object where `demo` is true and `closesAt` is null. The poll expires one hour after creation. The server then adds 56 simulated votes in the background. The first 14 are added at once and the rest 0.4 to 1.3 seconds apart. About 21 percent choose the second option.
+No login and no request body. Choose a room with `?room=`:
+
+| Room | Shows |
+|---|---|
+| `quiet` (default) | A majority whose members expect to be alone |
+| `phone` | A minority whose members expect to be the majority |
+| `learn` | Four answers and no majority |
+
+Response 201, with a poll object where `demo` is true and `closesAt` is null. The poll expires one hour after creation. The server then adds 56 simulated votes in the background. The first 14 are added at once and the rest 0.4 to 1.3 seconds apart.
 
 Errors:
+- 400 `invalid_room`: no demo room has this name.
 - 429 `too_many_requests`: the demo limit is used up.
 - 503 `demo_busy`: 10 demos are already running in this server process.
 

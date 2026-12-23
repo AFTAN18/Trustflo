@@ -432,6 +432,38 @@ body:has(.hero:not(.hero-still)) .header {
 .closing {
   padding-bottom: clamp(5rem, 12vw, 9rem);
 }
+.rooms {
+  margin-block: 2rem;
+  border-top: 1px solid var(--line);
+  list-style: none;
+}
+.rooms li {
+  border-bottom: 1px solid var(--line);
+}
+.rooms button {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  width: 100%;
+  padding: 1.25rem 0.75rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+.rooms button:hover:enabled {
+  background: #fff0d6;
+}
+.rooms button:disabled {
+  cursor: default;
+}
+.room-question {
+  font-size: 1.3rem;
+  font-weight: 650;
+}
 .demo-note {
   padding-left: 0.75rem;
   border-left: 4px solid var(--marigold);
