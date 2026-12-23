@@ -40,7 +40,8 @@ React ── vote ──> Go ── 1. save ────────────
 
 ## Run it locally
 
-You need [Docker](https://docs.docker.com/get-docker/) and [Node.js 22+](https://nodejs.org).
+The quickest way uses [Docker](https://docs.docker.com/get-docker/), which starts the Go server, MongoDB and Redis
+together. You also need [Node.js 22+](https://nodejs.org).
 
 ```sh
 git clone https://github.com/AFTAN18/Trustflo.git
@@ -53,10 +54,9 @@ npm run dev
 
 Open <http://localhost:5173>. The local setup needs no keys or accounts.
 
-<details>
-<summary>Run the backend without Docker</summary>
+### Without Docker
 
-You need Go 1.27, MongoDB and Redis. The server reads the variables listed in
+If you already have Go 1.27, MongoDB and Redis running, start the server yourself. It reads the variables listed in
 [backend/.env.example](backend/.env.example) from the environment.
 
 ```sh
@@ -68,7 +68,7 @@ export SECURE_COOKIES=false
 go run ./cmd/server
 ```
 
-</details>
+Then start the site with the last three commands above.
 
 ## Tests
 
