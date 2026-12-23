@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { startTransition, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { api, messageOf } from "../lib/api";
 import { useAuth } from "../lib/auth";
@@ -11,9 +11,12 @@ export function Header() {
   async function logOut() {
     try {
       await api.logout();
-      setUser(null);
       setError(null);
-      void navigate("/");
+      // Together, so a members' page can't send them to the login page first.
+      startTransition(() => {
+        void navigate("/");
+        setUser(null);
+      });
     } catch (e) {
       setError(messageOf(e));
     }
