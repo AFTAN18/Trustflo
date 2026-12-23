@@ -298,13 +298,22 @@ body:has(.hero:not(.hero-still)) .header {
 .hero .error {
   color: #ffb3c9;
 }
+/* Reduced motion: an ordinary page with the finished picture beside it. */
+.hero-still .hero-stage {
+  position: absolute;
+  inset: 0;
+  height: auto;
+}
+.hero-still .hero-story {
+  margin-top: 0;
+}
 .hero-still .hero-step {
   min-height: auto;
-  padding-block: 7rem 2rem;
+  padding-block: 7rem 1rem;
 }
 .hero-still .hero-step + .hero-step {
   margin-top: 0;
-  padding-top: 2rem;
+  padding-block: 2rem;
 }
 
 /* Guess slider */
@@ -723,11 +732,19 @@ body:has(.hero:not(.hero-still)) .header {
   .hero p {
     font-size: 1.05rem;
   }
+  .hero-still .hero-stage {
+    position: relative;
+    height: 24rem;
+  }
+  .hero-still .room-canvas {
+    height: 100%;
+  }
+  .hero-still {
+    display: flex;
+    flex-direction: column-reverse;
+  }
   .hero-still .hero-step {
     padding-block: 5.5rem 1rem;
-  }
-  .hero-still .hero-step:last-child {
-    padding-bottom: 48svh;
   }
   .how ol {
     grid-template-columns: 1fr;
