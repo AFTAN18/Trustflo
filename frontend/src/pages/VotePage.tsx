@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router";
 import { GuessSlider } from "../components/GuessSlider";
 import { Notice } from "../components/Notice";
@@ -18,6 +18,13 @@ function Voting({ slug }: { slug: string }) {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
 
+  // After voting or guessing, move focus to what appeared, so screen readers read it out.
+  const next = useRef<HTMLDivElement & HTMLHeadingElement>(null);
+  const [steps, setSteps] = useState(0);
+  useEffect(() => {
+    if (steps > 0) next.current?.focus();
+  }, [steps]);
+
   if (error) {
     return (
       <Notice
@@ -35,6 +42,7 @@ function Voting({ slug }: { slug: string }) {
     setProblem(null);
     try {
       setVote(await action());
+      setSteps((n) => n + 1);
     } catch (e) {
       // Already voted, perhaps in another tab: carry on from that vote.
       if (e instanceof ApiError && e.vote) setVote(e.vote);
@@ -60,7 +68,7 @@ function Voting({ slug }: { slug: string }) {
   if (vote && (vote.done || poll.closed)) {
     step = (
       <>
-        <Reveal poll={poll} results={results} vote={vote} />
+        <Reveal poll={poll} results={results} vote={vote} focusRef={next} />
         {resultsLink}
       </>
     );
@@ -81,7 +89,9 @@ function Voting({ slug }: { slug: string }) {
           void send(() => api.guess(slug, guess));
         }}
       >
-        <h2>What share of the room also said &ldquo;{answer}&rdquo;?</h2>
+        <h2 ref={next} tabIndex={-1}>
+          What share of the room also said &ldquo;{answer}&rdquo;?
+        </h2>
         <p>Your vote is in. Now take a guess before you see the results.</p>
         <GuessSlider value={guess} onChange={setGuess} label="Your guess" unit="%" disabled={busy} />
         {problemText}
