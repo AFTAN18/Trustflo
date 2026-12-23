@@ -7,6 +7,10 @@ belief. Trustflo asks one more question: *how many people do you think agree wit
 
 > 71% chose "Yes, I have". They thought only 27% would.
 
+**[Try it live at trustflo.aftanfaiz.in](https://trustflo.aftanfaiz.in)**
+
+The server sleeps when nobody is using it, so the first visit may take up to a minute.
+
 ## How it works
 
 1. **Create** a poll and share it by link or QR code.

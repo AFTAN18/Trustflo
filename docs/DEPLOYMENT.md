@@ -21,7 +21,7 @@ Create a Blueprint from this repository and fill in:
 |---|---|
 | `MONGODB_URI` | The Atlas connection string |
 | `REDIS_URL` | The Upstash `rediss://` address |
-| `ALLOWED_ORIGINS` | The site's address, such as `https://trustflo-live.vercel.app` |
+| `ALLOWED_ORIGINS` | The site's address, such as `https://trustflo.aftanfaiz.in` |
 | `SITE_PROXY_SECRET` | A random value of at least 32 characters. Vercel needs the same one. |
 
 `PROXY_HOPS` is 3 because Render's own proxies add three entries to `X-Forwarded-For`. Requests through the site carry one
@@ -51,5 +51,5 @@ new commit, so an old version that is still running can't pass as the new one.
 
 ## Known limit
 
-Render's free plan sleeps after 15 minutes without traffic, and the next visit waits about a minute. Use a paid
-instance while the project is being reviewed.
+Render's free plan sleeps after 15 minutes without traffic, and the next visit waits up to a minute. The site explains
+this when a request is slow.
