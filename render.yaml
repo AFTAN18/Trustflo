@@ -22,4 +22,6 @@ services:
       - key: ALLOWED_ORIGINS
         sync: false
       - key: PROXY_HOPS
+        value: 3
+      - key: SITE_PROXY_SECRET
         sync: false

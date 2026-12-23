@@ -22,7 +22,10 @@ Create a Blueprint from this repository and fill in:
 | `MONGODB_URI` | The Atlas connection string |
 | `REDIS_URL` | The Upstash `rediss://` address |
 | `ALLOWED_ORIGINS` | The site's address, such as `https://trustflo-live.vercel.app` |
-| `PROXY_HOPS` | How many trusted proxies add to `X-Forwarded-For`. Confirm it against a real request. |
+| `SITE_PROXY_SECRET` | A random value of at least 32 characters. Vercel needs the same one. |
+
+`PROXY_HOPS` is 3 because Render's own proxies add three entries to `X-Forwarded-For`. Requests through the site carry one
+more, and `SITE_PROXY_SECRET` is how the server recognises them. A visitor can't pick the address that rate limits see.
 
 Render generates `VOTER_SECRET`. Changing it later lets people vote again in existing polls.
 
@@ -33,6 +36,7 @@ Check that `/readyz` reports `ok` for both databases.
 Import the repository with `frontend` as the root directory.
 
 - `frontend/vercel.json` forwards `/api` to the Go server.
+- Set `SITE_PROXY_SECRET` to the same value as on Render.
 - Set `VITE_LIVE_URL` to the Go server's address, such as `https://trustflo-api.onrender.com`.
 
 ## 4. Automatic deploys
