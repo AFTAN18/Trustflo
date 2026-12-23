@@ -115,6 +115,21 @@ textarea {
   font-weight: 600;
   color: #a31547;
 }
+.wake > span {
+  position: fixed;
+  z-index: 20;
+  inset: auto 1rem 1rem;
+  width: fit-content;
+  max-width: calc(100% - 2rem);
+  margin-inline: auto;
+  padding: 0.8rem 1.1rem;
+  border-radius: 0.6rem;
+  background: var(--marigold);
+  color: #1d2352;
+}
+[tabindex="-1"]:focus {
+  outline: none;
+}
 .loading {
   padding: 4rem 1.25rem;
   text-align: center;
@@ -467,6 +482,7 @@ body:has(.hero:not(.hero-still)) .header {
 
 /* Voting */
 .question {
+  line-height: 1.3; /* Room for scripts with tall marks, such as Tamil and Hindi. */
   font-size: clamp(1.9rem, 1.5rem + 1.8vw, 2.8rem);
 }
 .ballot,
